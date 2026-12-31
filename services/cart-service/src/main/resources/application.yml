@@ -1,0 +1,39 @@
+server:
+  shutdown: graceful
+
+spring:
+  application:
+    name: cart-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # issuer-uri : adresse vue par le client ; jwk-set-uri : adresse vue par ce service
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/nexmart}
+          jwk-set-uri: ${KEYCLOAK_JWKS:http://localhost:8180/realms/nexmart/protocol/openid-connect/certs}
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration # Redis seulement
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: cart-service
+      auto-offset-reset: earliest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+nexmart:
+  messaging:
+    enabled: true
+    database: false # pas d'outbox : le panier ne publie rien
+    topics: order.events.v1

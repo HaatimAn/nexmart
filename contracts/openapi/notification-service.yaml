@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info: { title: NexMart Notification API, version: 0.1.0 }
+paths:
+  /api/v1/notifications/me:
+    get:
+      summary: Historique de mes notifications
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, maximum: 100, default: 20 } }
+      responses:
+        "200": { description: "Page de notifications" }
+        "401": { description: "Jeton absent ou invalide" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

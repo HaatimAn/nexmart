@@ -1,0 +1,25 @@
+meta {
+  name: Declarer 3 unites
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{api}}/stock-items/{{productId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{vendorToken}}
+}
+
+body:json {
+  { "onHand": 3 }
+}
+
+tests {
+  test("200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

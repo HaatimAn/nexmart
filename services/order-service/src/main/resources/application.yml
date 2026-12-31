@@ -1,0 +1,76 @@
+server:
+  shutdown: graceful
+
+spring:
+  application:
+    name: order-service
+  security:
+    oauth2:
+      client:
+        registration:
+          order-service:
+            provider: keycloak
+            client-id: order-service
+            client-secret: ${ORDER_SERVICE_CLIENT_SECRET:}
+            authorization-grant-type: client_credentials
+        provider:
+          keycloak:
+            token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8180/realms/nexmart/protocol/openid-connect/token}
+      resourceserver:
+        jwt:
+          # issuer-uri : adresse vue par le client ; jwk-set-uri : adresse vue par ce service
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/nexmart}
+          jwk-set-uri: ${KEYCLOAK_JWKS:http://localhost:8180/realms/nexmart/protocol/openid-connect/certs}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/order_db}
+    username: ${DB_USERNAME:order_svc}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # Hibernate verifie le schema, Flyway le modifie
+  flyway:
+    locations: classpath:db/migration,classpath:db/messaging
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: order-service
+      auto-offset-reset: earliest
+    producer:
+      properties:
+        max.block.ms: 5000 # Kafka absent : on abandonne vite, l'outbox reessaiera
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      catalog:
+        sliding-window-size: 20
+        failure-rate-threshold: 50 # 50 % d'echecs : le circuit s'ouvre, on repond 503 sans attendre
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    instances:
+      catalog:
+        max-attempts: 2
+        wait-duration: 200ms
+        retry-exceptions: [org.springframework.web.client.ResourceAccessException]
+
+nexmart:
+  messaging:
+    enabled: true
+    topics: inventory.commands.v1,inventory.events.v1,payment.commands.v1,payment.events.v1,order.events.v1
+  catalog:
+    base-url: ${CATALOG_URL:http://localhost:8083}
+  saga:
+    reply-timeout: 2m
+    max-retries: 3

@@ -1,0 +1,56 @@
+server:
+  shutdown: graceful
+
+spring:
+  application:
+    name: notification-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # issuer-uri : adresse vue par le client ; jwk-set-uri : adresse vue par ce service
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/nexmart}
+          jwk-set-uri: ${KEYCLOAK_JWKS:http://localhost:8180/realms/nexmart/protocol/openid-connect/certs}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/notif_db}
+    username: ${DB_USERNAME:notif_svc}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # Hibernate verifie le schema, Flyway le modifie
+  flyway:
+    locations: classpath:db/migration,classpath:db/messaging
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+    producer:
+      properties:
+        max.block.ms: 5000 # Kafka absent : on abandonne vite, l'outbox reessaiera
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    default-encoding: UTF-8
+    properties:
+      mail.smtp.connectiontimeout: 2000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+nexmart:
+  messaging:
+    enabled: true
+    topics: order.events.v1
+  mail:
+    from: ne-pas-repondre@nexmart.example

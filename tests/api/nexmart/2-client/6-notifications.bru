@@ -1,0 +1,21 @@
+meta {
+  name: Mes notifications
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{api}}/notifications/me
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{clientToken}}
+}
+
+tests {
+  test("200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

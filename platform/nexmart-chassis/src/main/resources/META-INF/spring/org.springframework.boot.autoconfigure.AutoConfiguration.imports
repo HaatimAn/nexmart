@@ -1,0 +1,3 @@
+ma.nexmart.chassis.web.WebErrorAutoConfiguration
+ma.nexmart.chassis.messaging.MessagingAutoConfiguration
+ma.nexmart.chassis.security.ResourceServerAutoConfiguration

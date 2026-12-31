@@ -1,0 +1,17 @@
+meta {
+  name: Sans jeton
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{api}}/orders
+  body: none
+  auth: none
+}
+
+tests {
+  test("401", function () {
+    expect(res.status).to.equal(401);
+  });
+}
