@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Un seul Dockerfile pour tous les services Java : docker build --build-arg SERVICE=order-service
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 ARG SERVICE
 WORKDIR /workspace
 COPY . .
