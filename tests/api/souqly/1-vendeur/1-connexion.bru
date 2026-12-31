@@ -1,0 +1,28 @@
+meta {
+  name: Connexion vendeur1
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{keycloak}}/realms/souqly/protocol/openid-connect/token
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: password
+  client_id: souqly-cli
+  username: vendeur1
+  password: {{password}}
+}
+
+script:post-response {
+  bru.setVar("vendorToken", res.body.access_token);
+}
+
+tests {
+  test("200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

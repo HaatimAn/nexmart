@@ -1,0 +1,21 @@
+meta {
+  name: Suivre la commande
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{api}}/orders/{{orderId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{clientToken}}
+}
+
+tests {
+  test("200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -1,0 +1,3 @@
+ma.souqly.chassis.web.WebErrorAutoConfiguration
+ma.souqly.chassis.messaging.MessagingAutoConfiguration
+ma.souqly.chassis.security.ResourceServerAutoConfiguration

@@ -1,0 +1,37 @@
+meta {
+  name: Commander
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{api}}/orders
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{clientToken}}
+  Idempotency-Key: {{$guid}}
+}
+
+body:json {
+  {
+    "lines": [{ "productId": {{productId}}, "quantity": 1 }],
+    "paymentToken": "tok_ok",
+    "shippingAddress": {
+      "fullName": "Sara Test", "street": "1 rue A", "city": "Oujda",
+      "postalCode": "60000", "phone": "+212600000000"
+    }
+  }
+}
+
+script:post-response {
+  bru.setVar("orderId", res.body.id);
+}
+
+tests {
+  test("202", function () {
+    expect(res.status).to.equal(202);
+  });
+}

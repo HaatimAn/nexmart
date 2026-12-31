@@ -1,0 +1,40 @@
+openapi: 3.0.3
+info: { title: Souqly Cart API, version: 0.1.0 }
+paths:
+  /api/v1/carts/me:
+    get:
+      summary: Mon panier
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: "items avec productId et quantity" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+  /api/v1/carts/me/items/{productId}:
+    put:
+      summary: Ajouter ou fixer une quantité
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [quantity], properties: { quantity: { type: integer, minimum: 1, maximum: 10 } } }
+      responses:
+        "200": { description: "Panier à jour" }
+        "400": { description: "Quantité invalide" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+        "422": { description: "Plus de 20 produits" }
+    delete:
+      summary: Retirer un produit
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204": { description: "Retiré" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

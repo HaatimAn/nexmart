@@ -1,0 +1,48 @@
+server:
+  shutdown: graceful
+
+spring:
+  application:
+    name: payment-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # issuer-uri : adresse vue par le client ; jwk-set-uri : adresse vue par ce service
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/souqly}
+          jwk-set-uri: ${KEYCLOAK_JWKS:http://localhost:8180/realms/souqly/protocol/openid-connect/certs}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payment_db}
+    username: ${DB_USERNAME:payment_svc}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # Hibernate verifie le schema, Flyway le modifie
+  flyway:
+    locations: classpath:db/migration,classpath:db/messaging
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+    producer:
+      properties:
+        max.block.ms: 5000 # Kafka absent : on abandonne vite, l'outbox reessaiera
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+souqly:
+  messaging:
+    enabled: true
+    topics: payment.commands.v1,payment.events.v1
+  psp:
+    slow-delay: ${PSP_DELAY:3s}

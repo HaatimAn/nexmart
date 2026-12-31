@@ -1,0 +1,106 @@
+asyncapi: 2.6.0
+info:
+  title: Messages Souqly
+  version: 0.1.0
+  description: |
+    Clé Kafka : identifiant de la commande, donc ordre garanti par commande.
+    Livraison au moins une fois : chaque consommateur ignore un eventId déjà traité.
+    Après 3 nouveaux essais, un message en erreur part dans <topic>.DLT.
+channels:
+  catalog.product.v1:
+    description: Producteur catalog-service, consommateur inventory-service. Clé = identifiant du produit
+    publish:
+      message: { name: catalog.ProductCreated, payload: { $ref: "#/components/schemas/ProductCreated" } }
+  inventory.commands.v1:
+    description: Producteur order-service, consommateur inventory-service
+    publish:
+      message:
+        oneOf:
+          - { name: order.ReserveStock, payload: { $ref: "#/components/schemas/ReserveStock" } }
+          - { name: order.ReleaseStock, payload: { $ref: "#/components/schemas/OrderOnly" } }
+          - { name: order.CommitStock, payload: { $ref: "#/components/schemas/OrderOnly" } }
+  inventory.events.v1:
+    description: Producteur inventory-service, consommateur order-service
+    publish:
+      message:
+        oneOf:
+          - { name: inventory.StockReserved, payload: { $ref: "#/components/schemas/StockReserved" } }
+          - { name: inventory.StockReservationFailed, payload: { $ref: "#/components/schemas/StockReservationFailed" } }
+          - { name: inventory.StockCommitFailed, payload: { $ref: "#/components/schemas/WithReason" } }
+          - { name: inventory.StockReleased, payload: { $ref: "#/components/schemas/StockReleased" } }
+  payment.commands.v1:
+    description: Producteur order-service, consommateur payment-service
+    publish:
+      message:
+        oneOf:
+          - { name: order.AuthorizePayment, payload: { $ref: "#/components/schemas/AuthorizePayment" } }
+          - { name: order.RefundPayment, payload: { $ref: "#/components/schemas/OrderOnly" } }
+  payment.events.v1:
+    description: Producteur payment-service, consommateur order-service
+    publish:
+      message:
+        oneOf:
+          - { name: payment.PaymentAuthorized, payload: { $ref: "#/components/schemas/OrderOnly" } }
+          - { name: payment.PaymentDeclined, payload: { $ref: "#/components/schemas/WithReason" } }
+          - { name: payment.PaymentRefunded, payload: { $ref: "#/components/schemas/OrderOnly" } }
+  order.events.v1:
+    description: Producteur order-service, consommateurs notification-service et cart-service
+    publish:
+      message:
+        oneOf:
+          - { name: order.OrderConfirmed, payload: { $ref: "#/components/schemas/OrderConfirmed" } }
+          - { name: order.OrderCancelled, payload: { $ref: "#/components/schemas/OrderFailed" } }
+          - { name: order.OrderRejected, payload: { $ref: "#/components/schemas/OrderFailed" } }
+components:
+  schemas:
+    Envelope:
+      description: Enveloppe commune ; les schémas ci-dessous décrivent son champ payload
+      type: object
+      required: [eventId, type, version, aggregateId, occurredAt, correlationId, payload]
+      properties:
+        eventId: { type: string, format: uuid }
+        type: { type: string }
+        version: { type: integer }
+        aggregateId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload: { type: object }
+    OrderId: { type: string, format: uuid }
+    Money:
+      type: object
+      properties: { amount: { type: string }, currency: { type: string } }
+    Lines:
+      type: array
+      items:
+        type: object
+        properties: { productId: { type: integer }, quantity: { type: integer } }
+    OrderOnly:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" } }
+    WithReason:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" }, reason: { type: string } }
+    ProductCreated:
+      type: object
+      properties: { productId: { type: integer }, vendorId: { type: integer }, ownerId: { type: string } }
+    ReserveStock:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" }, lines: { $ref: "#/components/schemas/Lines" } }
+    StockReserved:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" }, reservations: { $ref: "#/components/schemas/Lines" } }
+    StockReleased:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" }, released: { $ref: "#/components/schemas/Lines" } }
+    StockReservationFailed:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" }, productId: { type: integer }, reason: { type: string } }
+    AuthorizePayment:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" }, amount: { $ref: "#/components/schemas/Money" }, paymentToken: { type: string } }
+    OrderConfirmed:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" }, customerId: { type: string }, customerEmail: { type: string }, total: { $ref: "#/components/schemas/Money" } }
+    OrderFailed:
+      type: object
+      properties: { orderId: { $ref: "#/components/schemas/OrderId" }, customerId: { type: string }, customerEmail: { type: string }, reason: { type: string } }

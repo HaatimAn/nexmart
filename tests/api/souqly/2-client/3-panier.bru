@@ -1,0 +1,25 @@
+meta {
+  name: Ajouter au panier
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{api}}/carts/me/items/{{productId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{clientToken}}
+}
+
+body:json {
+  { "quantity": 1 }
+}
+
+tests {
+  test("200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

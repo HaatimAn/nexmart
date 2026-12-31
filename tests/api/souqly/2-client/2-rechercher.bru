@@ -1,0 +1,17 @@
+meta {
+  name: Rechercher
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{api}}/products?q=plateau&sort=price,asc
+  body: none
+  auth: none
+}
+
+tests {
+  test("200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

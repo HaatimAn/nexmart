@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info: { title: Souqly Catalog API, version: 0.1.0 }
+paths:
+  /api/v1/products:
+    get:
+      summary: Lister les produits en vente
+      parameters:
+        - { name: category, in: query, schema: { type: string }, description: slug }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: minPrice, in: query, schema: { type: number } }
+        - { name: maxPrice, in: query, schema: { type: number } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, maximum: 100, default: 20 } }
+        - { name: sort, in: query, schema: { type: string, enum: ["price,asc", "price,desc", "name,asc", "name,desc"] } }
+      responses:
+        "200": { description: "Page de produits" }
+        "400": { description: "Paramètre invalide" }
+    post:
+      summary: Créer un produit
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductRequest" }
+      responses:
+        "201": { description: "Créé, adresse dans Location" }
+        "400": { description: "Champ invalide" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+        "422": { description: "Catégorie inconnue" }
+  /api/v1/products/{id}:
+    get:
+      summary: Fiche produit
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: "Produit et nom de la boutique" }
+        "404": { description: "Inconnu ou archivé" }
+    put:
+      summary: Modifier son produit
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductRequest" }
+      responses:
+        "200": { description: "Modifié" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+        "404": { description: "Inconnu ou à un autre vendeur" }
+    delete:
+      summary: Archiver son produit
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204": { description: "Archivé" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+        "404": { description: "Inconnu ou à un autre vendeur" }
+  /api/v1/categories:
+    get:
+      summary: Catégories
+      responses:
+        "200": { description: "Liste avec parentId" }
+  /internal/v1/products/prices:
+    get:
+      summary: Instantané des prix, réservé aux services (rôle INTERNAL)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: ids, in: query, required: true, schema: { type: array, items: { type: integer, format: int64 } } }
+      responses:
+        "200": { description: "Produits en vente parmi ids" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    ProductRequest:
+      type: object
+      required: [categoryId, name, description, price]
+      properties:
+        categoryId: { type: integer, format: int64 }
+        name: { type: string, maxLength: 160 }
+        description: { type: string, maxLength: 2000 }
+        imageUrl: { type: string, pattern: "https://.+", nullable: true }
+        price: { type: number, minimum: 0.01 }

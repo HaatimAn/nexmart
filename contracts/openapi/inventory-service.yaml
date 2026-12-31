@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info: { title: Souqly Inventory API, version: 0.1.0 }
+paths:
+  /api/v1/stock-items/{productId}:
+    get:
+      summary: Disponibilité d'un produit
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: "productId et available" }
+        "404": { description: "Aucun stock" }
+    put:
+      summary: Fixer le stock physique
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [onHand], properties: { onHand: { type: integer, minimum: 0 } } }
+      responses:
+        "200": { description: "Nouvelle disponibilité" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+        "404": { description: "Inconnu ou à un autre vendeur" }
+        "422": { description: "Inférieur à la quantité réservée" }
+  /api/v1/stock-items/{productId}/adjustments:
+    post:
+      summary: Ajuster le stock
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [delta, reason], properties: { delta: { type: integer }, reason: { type: string, maxLength: 200 } } }
+      responses:
+        "200": { description: "Nouvelle disponibilité" }
+        "401": { description: "Jeton absent ou invalide" }
+        "403": { description: "Rôle insuffisant" }
+        "404": { description: "Inconnu ou à un autre vendeur" }
+        "422": { description: "Inférieur à la quantité réservée" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
