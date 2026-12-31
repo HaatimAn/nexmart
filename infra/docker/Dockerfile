@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.m2,sharing=locked \
 RUN java -Djarmode=tools -jar services/${SERVICE}/target/${SERVICE}.jar \
     extract --layers --launcher --destination /extracted
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /extracted/dependencies/ ./
 COPY --from=build /extracted/spring-boot-loader/ ./
