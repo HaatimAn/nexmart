@@ -34,7 +34,7 @@
     <google-java-format.version>1.28.0</google-java-format.version>
     <spring-cloud.version>2025.0.3</spring-cloud.version>
     <resilience4j.version>2.3.0</resilience4j.version>
-    <jacoco.version>0.8.13</jacoco.version>
+    <jacoco.version>0.8.16</jacoco.version>
   </properties>
 
   <dependencyManagement>
